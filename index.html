@@ -1,0 +1,1173 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+  
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ANUBIS AI - Underground Wire Detection &amp; Telemetry System</title>
+  <meta name="description" content="Futuristic AI-powered underground live wire detection robot dashboard. Cyberpunk EV telemetry monitoring system featuring YOLOv8 computer vision and ESP32 telemetry.">
+  <meta name="theme-color" content="#05050d">
+  <link rel="preconnect" href="https://fonts.googleapis.com/">
+  <link rel="preconnect" href="https://fonts.gstatic.com/" crossorigin="">
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Outfit:wght@300;400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+</head>
+<body class="cyber-grid">
+
+  <!-- Boot Loader Screen -->
+  <div id="boot-screen" style="position:fixed;inset:0;z-index:9999;background:#040409;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.5rem;font-family:'Orbitron',monospace">
+  <div style="font-size:2rem;color:#bc13fe;text-shadow:0 0 20px #bc13fe;letter-spacing:.2em">ANUBIS AI</div>
+  <div style="font-size:.7rem;color:#00f0ff;letter-spacing:.3em">UNDERGROUND WIRE DETECTION SYSTEM v5.0</div>
+  <div style="width:320px;height:3px;background:rgba(255,255,255,.08);border-radius:2px;overflow:hidden">
+    <div id="boot-progress" style="height:100%;width:0%;background:linear-gradient(90deg,#bc13fe,#00f0ff);transition:width .3s ease;border-radius:2px"></div>
+  </div>
+  <div id="boot-status" style="font-size:.6rem;color:#8b9bb4;letter-spacing:.15em">INITIALIZING...</div>
+</div>
+
+  <!-- CRT Scanline Overlay -->
+  <div class="screen-overlay"></div>
+
+  <!-- Notification Toast Container -->
+  <div class="toast-container" id="toast-container"></div>
+
+  <!-- App Wrapper -->
+  <div class="app-container" id="app-container">
+
+    <!-- LEFT SIDEBAR -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-header">
+        <div class="logo-container">
+          <svg class="cyber-logo" viewBox="0 0 100 100" width="40" height="40">
+            <polygon points="50,10 90,30 90,70 50,90 10,70 10,30" fill="none" stroke="#bc13fe" stroke-width="4"></polygon>
+            <polygon points="50,20 80,35 80,65 50,80 20,65 20,35" fill="none" stroke="#00f0ff" stroke-width="2"></polygon>
+            <circle cx="50" cy="50" r="10" fill="#bc13fe" class="logo-core"></circle>
+            <line x1="50" y1="10" x2="50" y2="90" stroke="rgba(0,240,255,0.4)" stroke-width="1.5"></line>
+            <line x1="10" y1="30" x2="90" y2="70" stroke="rgba(0,240,255,0.4)" stroke-width="1.5"></line>
+            <line x1="10" y1="70" x2="90" y2="30" stroke="rgba(0,240,255,0.4)" stroke-width="1.5"></line>
+          </svg>
+          <div class="logo-text">
+            <span class="logo-title">ANUBIS</span>
+            <span class="logo-subtitle font-orbitron">SYSTEM v5.0</span>
+          </div>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <ul>
+          <li class="nav-item active" data-target="dashboard">
+            <a href="#dashboard">
+              <svg class="nav-icon" viewBox="0 0 24 24" width="20" height="20"><rect x="3" y="3" width="7" height="9" rx="1" fill="none" stroke="currentColor" stroke-width="2"></rect><rect x="14" y="3" width="7" height="5" rx="1" fill="none" stroke="currentColor" stroke-width="2"></rect><rect x="14" y="12" width="7" height="9" rx="1" fill="none" stroke="currentColor" stroke-width="2"></rect><rect x="3" y="16" width="7" height="5" rx="1" fill="none" stroke="currentColor" stroke-width="2"></rect></svg>
+              <span>Dashboard</span>
+            </a>
+          </li>
+          <li class="nav-item" data-target="control">
+            <a href="#control">
+              <svg class="nav-icon" viewBox="0 0 24 24" width="20" height="20"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"></circle><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2"></circle><path d="M12 2v4M12 18v4M2 12h4M18 12h4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+              <span>Robot Control</span>
+            </a>
+          </li>
+          <li class="nav-item" data-target="camera">
+            <a href="#camera">
+              <svg class="nav-icon" viewBox="0 0 24 24" width="20" height="20"><path d="M23 7l-7 5 7 5V7z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"></path><rect x="1" y="5" width="15" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="2"></rect></svg>
+              <span>Live Camera</span>
+            </a>
+          </li>
+          <li class="nav-item" data-target="mapping">
+            <a href="#mapping">
+              <svg class="nav-icon" viewBox="0 0 24 24" width="20" height="20"><polygon points="3,6 9,3 15,6 21,3 21,18 15,21 9,18 3,21" fill="none" stroke="currentColor" stroke-width="2"></polygon><line x1="9" y1="3" x2="9" y2="18" stroke="currentColor" stroke-width="2"></line><line x1="15" y1="6" x2="15" y2="21" stroke="currentColor" stroke-width="2"></line></svg>
+              <span>Underground Map</span>
+            </a>
+          </li>
+          <li class="nav-item" data-target="alerts">
+            <a href="#alerts">
+              <svg class="nav-icon" viewBox="0 0 24 24" width="20" height="20"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" fill="none" stroke="currentColor" stroke-width="2"></path><line x1="12" y1="9" x2="12" y2="13" stroke="currentColor" stroke-width="2" stroke-linecap="round"></line><circle cx="12" cy="17" r="1" fill="currentColor"></circle></svg>
+              <span>Alert Center</span>
+              <span class="badge-alert red-glow" id="alert-badge-count">5</span>
+            </a>
+          </li>
+          <li class="nav-item" data-target="analytics">
+            <a href="#analytics">
+              <svg class="nav-icon" viewBox="0 0 24 24" width="20" height="20"><path d="M18 20V10M12 20V4M6 20v-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+              <span>AI Analytics</span>
+            </a>
+          </li>
+          <li class="nav-item" data-target="health">
+            <a href="#health">
+              <svg class="nav-icon" viewBox="0 0 24 24" width="20" height="20"><path d="M22 12h-4l-3 9L9 3l-3 9H2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+              <span>System Health</span>
+            </a>
+          </li>
+          <li class="nav-item" data-target="settings">
+            <a href="#settings">
+              <svg class="nav-icon" viewBox="0 0 24 24" width="20" height="20"><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2"></circle><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 11-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 11-2.83-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 112.83-2.83l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 112.83 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z" fill="none" stroke="currentColor" stroke-width="2"></path></svg>
+              <span>Settings</span>
+            </a>
+          </li>
+        </ul>
+      </nav>
+
+      <!-- Radar Widget -->
+      <div class="radar-widget">
+        <div class="radar-container">
+          <div class="radar-sweep"></div>
+          <div class="radar-circle circle-1"></div>
+          <div class="radar-circle circle-2"></div>
+          <div class="radar-circle circle-3"></div>
+          <div class="radar-dot dot-1"></div>
+          <div class="radar-dot dot-2"></div>
+        </div>
+        <div class="radar-info">
+          <div class="radar-title font-orbitron">AI SENSOR CORES</div>
+          <div class="radar-status pulsing-green">SCANNING UNDERGROUND</div>
+        </div>
+      </div>
+
+      <!-- Tech Stack -->
+      <div class="tech-stack-side">
+        <span class="tech-label font-orbitron">TECH STACK</span>
+        <div class="tech-tags">
+          <span class="tag tag-py">Python 3.10</span>
+          <span class="tag tag-yolo">YOLOv8s</span>
+          <span class="tag tag-esp">ESP32-S3</span>
+          <span class="tag tag-cv">OpenCV 4.8</span>
+          <span class="tag tag-mqtt">MQTT</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+
+      <!-- TOP NAVBAR -->
+      <header class="navbar font-orbitron">
+        <div class="nav-left">
+          <button class="sidebar-toggle" id="sidebarCollapse" aria-label="Toggle Sidebar">
+            <span></span><span></span><span></span>
+          </button>
+          <h1>AI UNDERGROUND WIRE DETECTION</h1>
+        </div>
+        <div class="nav-right">
+          <div class="nav-status-group glass-panel-sm" id="connection-status">
+            <span class="status-indicator"></span>
+            <span class="status-text text-glow-cyan" style="color: var(--neon-pink);">RECONNECTING</span>
+          </div>
+          <div class="nav-status-group glass-panel-sm">
+            <span class="status-label">AI:</span>
+            <span class="status-val text-glow-purple" id="ai-health-val">99.2%</span>
+          </div>
+          <div class="nav-status-group glass-panel-sm" id="uptime-display">
+            <span class="status-label">UPTIME:</span>
+            <span class="status-val text-glow-green" id="uptime-val">00:01:47</span>
+          </div>
+          <div class="nav-icon-btn glass-panel-sm" id="notification-btn" title="Notifications">
+            <svg viewBox="0 0 24 24" width="18" height="18"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9M13.73 21a2 2 0 01-3.46 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+            <span class="notification-indicator red-glow"></span>
+          </div>
+          <div class="nav-icon-btn glass-panel-sm" id="fullscreen-btn" title="Fullscreen">
+            <svg viewBox="0 0 24 24" width="18" height="18"><path d="M8 3H5a2 2 0 00-2 2v3M21 8V5a2 2 0 00-2-2h-3M3 16v3a2 2 0 002 2h3M16 21h3a2 2 0 002-2v-3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+          </div>
+        </div>
+      </header>
+
+      <!-- ======================================== -->
+      <!-- SECTION: DASHBOARD (Main Page)           -->
+      <!-- ======================================== -->
+      <section class="page-section active-page" id="dashboard-section">
+        <div class="dashboard-grid">
+
+          <!-- ROW 1: Mission Analytics Stats Bar -->
+          <div class="stats-bar" id="mission-stats-bar">
+            <div class="stat-card glass-card-mini neon-purple-border">
+              <div class="stat-icon purple-glow-bg">
+                <svg viewBox="0 0 24 24" width="20" height="20"><path d="M22 11.08V12a10 10 0 11-5.93-9.14" fill="none" stroke="#bc13fe" stroke-width="2" stroke-linecap="round"></path><path d="M22 4L12 14.01l-3-3" fill="none" stroke="#bc13fe" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+              </div>
+              <div class="stat-info">
+                <span class="stat-value font-orbitron" id="stat-detections">28</span>
+                <span class="stat-label">DETECTIONS</span>
+              </div>
+            </div>
+            <div class="stat-card glass-card-mini neon-blue-border">
+              <div class="stat-icon cyan-glow-bg">
+                <svg viewBox="0 0 24 24" width="20" height="20"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" fill="none" stroke="#00f0ff" stroke-width="2"></path></svg>
+              </div>
+              <div class="stat-info">
+                <span class="stat-value font-orbitron" id="stat-anomalies">10</span>
+                <span class="stat-label">ANOMALIES</span>
+              </div>
+            </div>
+            <div class="stat-card glass-card-mini neon-green-border">
+              <div class="stat-icon green-glow-bg">
+                <svg viewBox="0 0 24 24" width="20" height="20"><circle cx="12" cy="12" r="10" fill="none" stroke="#39ff14" stroke-width="2"></circle><path d="M12 6v6l4 2" fill="none" stroke="#39ff14" stroke-width="2" stroke-linecap="round"></path></svg>
+              </div>
+              <div class="stat-info">
+                <span class="stat-value font-orbitron" id="stat-coverage">43<span class="stat-unit">%</span></span>
+                <span class="stat-label">COVERAGE</span>
+              </div>
+            </div>
+            <div class="stat-card glass-card-mini neon-purple-border">
+              <div class="stat-icon magenta-glow-bg">
+                <svg viewBox="0 0 24 24" width="20" height="20"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5" fill="none" stroke="#ff00ff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+              </div>
+              <div class="stat-info">
+                <span class="stat-value font-orbitron" id="stat-ai-accuracy">99.2<span class="stat-unit">%</span></span>
+                <span class="stat-label">AI ACCURACY</span>
+              </div>
+            </div>
+            <div class="stat-card glass-card-mini neon-red-border">
+              <div class="stat-icon red-glow-bg">
+                <svg viewBox="0 0 24 24" width="20" height="20"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9" fill="none" stroke="#ff2a5f" stroke-width="2" stroke-linecap="round"></path><path d="M13.73 21a2 2 0 01-3.46 0" fill="none" stroke="#ff2a5f" stroke-width="2"></path></svg>
+              </div>
+              <div class="stat-info">
+                <span class="stat-value font-orbitron" id="stat-active-alerts">3</span>
+                <span class="stat-label">ACTIVE ALERTS</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- ROW 2: Main Grid -->
+          <div class="grid-row row-top">
+            <!-- Robot Status + Steering -->
+            <div class="card glass-card span-4 neon-purple-border" id="card-robot-status">
+              <div class="card-header">
+                <div class="card-header-title">
+                  <span class="dot-neon purple-glow"></span>
+                  <h2 class="font-orbitron">ROBOT STEERING &amp; ENGINE</h2>
+                </div>
+                <span class="status-badge active-badge font-orbitron" id="robot-state-label">MOVING</span>
+              </div>
+              <div class="card-body flex-row justify-between align-center gap-1">
+                <div class="telemetry-compact">
+                  <div class="metric-item">
+                    <span class="metric-label">CURRENT SPEED</span>
+                    <div class="metric-val-group">
+                      <span class="metric-value font-orbitron" id="metric-speed">0.85</span>
+                      <span class="metric-unit">m/s</span>
+                    </div>
+                  </div>
+                  <div class="metric-item">
+                    <span class="metric-label">COMPASS HEADING</span>
+                    <div class="metric-val-group">
+                      <span class="metric-value font-orbitron text-glow-cyan" id="metric-direction">153° SE</span>
+                    </div>
+                  </div>
+                  <div class="metric-item">
+                    <span class="metric-label">CONTROL MODE</span>
+                    <div class="toggle-switch-container">
+                      <label class="switch">
+                        <input type="checkbox" id="manual-control-toggle">
+                        <span class="slider"></span>
+                      </label>
+                      <span class="toggle-text font-orbitron" id="control-mode-text">AUTO-PILOT</span>
+                    </div>
+                  </div>
+                </div>
+                <div class="tunnel-scanning-view font-orbitron" id="tunnel-scan">
+                  <div class="tunnel-ribs-container">
+                    <div class="tunnel-rib rib-1"></div>
+                    <div class="tunnel-rib rib-2"></div>
+                    <div class="tunnel-rib rib-3"></div>
+                    <div class="tunnel-rib rib-4"></div>
+                    <div class="tunnel-rib rib-5"></div>
+                  </div>
+                  <div class="radar-scanline"></div>
+                  <div class="depth-marker">DEPTH: 1.4m</div>
+                  <svg class="robot-hud-cross" viewBox="0 0 100 100">
+                    <line x1="50" y1="10" x2="50" y2="90" stroke="rgba(188,19,254,0.25)" stroke-width="0.5"></line>
+                    <line x1="10" y1="50" x2="90" y2="50" stroke="rgba(188,19,254,0.25)" stroke-width="0.5"></line>
+                    <circle cx="50" cy="50" r="15" fill="none" stroke="rgba(188,19,254,0.4)" stroke-width="1" stroke-dasharray="3,3"></circle>
+                    <circle cx="50" cy="50" r="25" fill="none" stroke="rgba(188,19,254,0.3)" stroke-width="1"></circle>
+                  </svg>
+                </div>
+                <div class="steering-dpad font-orbitron disabled" id="steering-controls">
+                  <button class="dpad-btn up" id="dpad-up" title="Forward (W)">
+                    <svg viewBox="0 0 24 24" width="18" height="18"><path d="M12 19V5M5 12l7-7 7 7" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+                  </button>
+                  <div class="dpad-middle">
+                    <button class="dpad-btn left" id="dpad-left" title="Left (A)">
+                      <svg viewBox="0 0 24 24" width="18" height="18"><path d="M19 12H5M12 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+                    </button>
+                    <button class="dpad-btn stop" id="dpad-stop" title="Emergency Stop (Space)">
+                      <svg viewBox="0 0 24 24" width="16" height="16"><rect x="6" y="6" width="12" height="12" rx="1" fill="currentColor"></rect></svg>
+                    </button>
+                    <button class="dpad-btn right" id="dpad-right" title="Right (D)">
+                      <svg viewBox="0 0 24 24" width="18" height="18"><path d="M5 12h14M12 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+                    </button>
+                  </div>
+                  <button class="dpad-btn down" id="dpad-down" title="Reverse (S)">
+                    <svg viewBox="0 0 24 24" width="18" height="18"><path d="M12 5v14M5 12l7 7 7-7" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+                  </button>
+                  <div class="keyboard-steer-hint">W A S D / ARROWS</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Distance Monitor -->
+            <div class="card glass-card span-4 neon-blue-border" id="card-distance-monitor">
+              <div class="card-header">
+                <div class="card-header-title">
+                  <span class="dot-neon blue-glow"></span>
+                  <h2 class="font-orbitron">ULTRASONIC DISTANCE</h2>
+                </div>
+                <span class="telemetry-hz font-orbitron">12 Hz RADAR</span>
+              </div>
+              <div class="card-body">
+                <div class="distance-numerical flex-row justify-between">
+                  <div class="distance-stat">
+                    <span class="dist-lbl">DIST TRAVELED</span>
+                    <div class="dist-num font-orbitron text-glow-cyan" id="val-dist-traveled">219.7 <span class="dist-unit">m</span></div>
+                  </div>
+                  <div class="distance-stat text-right">
+                    <span class="dist-lbl">OBSTACLE RANGE</span>
+                    <div class="dist-num font-orbitron" id="val-obstacle-dist">1.02 <span class="dist-unit">m</span></div>
+                  </div>
+                </div>
+                <div class="distance-visualizers flex-row justify-between">
+                  <div class="wave-radar-box">
+                    <canvas id="ultrasonic-canvas" width="180" height="90"></canvas>
+                    <div class="wave-label font-orbitron">ULTRASONIC ECHO</div>
+                  </div>
+                  <div class="sparkline-box">
+                    <canvas id="distance-sparkline-canvas" width="180" height="90"></canvas>
+                    <div class="wave-label font-orbitron">DISTANCE GRAPH</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- EM Field Wire Sensor -->
+            <div class="card glass-card span-4 neon-purple-border" id="card-signal-detection">
+              <div class="card-header">
+                <div class="card-header-title">
+                  <span class="dot-neon purple-glow"></span>
+                  <h2 class="font-orbitron">EM FIELD WIRE SENSOR</h2>
+                </div>
+                <span class="active-pulse red-glow" id="em-alert-flash">LIVE CURRENT</span>
+              </div>
+              <div class="card-body flex-row justify-between gap-1">
+                <div class="em-readouts">
+                  <div class="em-readout-item">
+                    <span class="em-lbl">SIGNAL INTENSITY</span>
+                    <div class="em-val font-orbitron text-glow-purple" id="val-em-intensity">24.7%</div>
+                  </div>
+                  <div class="em-readout-item">
+                    <span class="em-lbl">VOLTAGE READOUT</span>
+                    <div class="em-val font-orbitron text-glow-cyan" id="val-voltage">35.1 V</div>
+                  </div>
+                  <div class="em-readout-item">
+                    <span class="em-lbl">CURRENT FREQ</span>
+                    <div class="em-val font-orbitron" id="val-frequency">49.9 Hz</div>
+                  </div>
+                  <div class="em-readout-item">
+                    <span class="em-lbl">CURRENT DRAW</span>
+                    <div class="em-val font-orbitron text-glow-cyan" id="val-current-draw">0.28 A</div>
+                  </div>
+                </div>
+                <div class="oscilloscope-container">
+                  <div class="osc-grid-bg"></div>
+                  <canvas id="waveform-canvas" width="240" height="130"></canvas>
+                  <div class="osc-hud font-orbitron">
+                    <span>SCALE: 20ms/DIV</span>
+                    <span class="text-glow-purple" id="current-peak">Vpp: 49V</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- ROW 3: Camera, YOLO, Alerts -->
+          <div class="grid-row row-middle">
+            <!-- Live Camera -->
+            <div class="card glass-card span-6 neon-blue-border" id="card-camera-preview">
+              <div class="card-header">
+                <div class="card-header-title">
+                  <span class="dot-neon blue-glow"></span>
+                  <h2 class="font-orbitron">LIVE CAMERA &amp; YOLOv8</h2>
+                </div>
+                <div class="camera-controls-bar">
+                  <div class="camera-filters-bar glass-panel-sm font-orbitron">
+                    <button class="cam-btn-filter active" data-filter="normal">VISUAL</button>
+                    <button class="cam-btn-filter" data-filter="thermal">THERMAL</button>
+                    <button class="cam-btn-filter" data-filter="scanner">CYBER</button>
+                  </div>
+                  <button class="cam-action-btn glass-panel-sm" id="cam-snapshot" title="Capture Snapshot">
+                    <svg viewBox="0 0 24 24" width="16" height="16"><circle cx="12" cy="12" r="3" fill="currentColor"></circle><path d="M23 19a2 2 0 01-2 2H3a2 2 0 01-2-2V8a2 2 0 012-2h4l2-3h6l2 3h4a2 2 0 012 2z" fill="none" stroke="currentColor" stroke-width="2"></path></svg>
+                  </button>
+                  <button class="cam-action-btn glass-panel-sm" id="cam-fullscreen" title="Fullscreen">
+                    <svg viewBox="0 0 24 24" width="16" height="16"><path d="M8 3H5a2 2 0 00-2 2v3m18-5h-3a2 2 0 00-2 2v3M3 16v3a2 2 0 002 2h3m8 0h3a2 2 0 002-2v-3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+                  </button>
+                </div>
+              </div>
+              <div class="card-body p-0 pos-relative" id="cam-simulation-container">
+                <img id="camera-stream" src="http://10.10.162.217:4747/video?t=1779823922944" alt="IP Camera Stream" style="filter: brightness(0.88) contrast(1.08) saturate(1.05);">
+                <canvas id="camera-canvas" width="640" height="380"></canvas>
+                <div id="camera-reconnecting-overlay" class="camera-reconnecting-overlay font-orbitron">
+                  <div class="spinner-cyber"></div>
+                  <span>RECONNECTING TO CAMERA...</span>
+                  <p class="reconnect-sub text-glow-cyan">IP: 10.10.162.217 // PORT: 4747</p>
+                </div>
+                <!-- Recording Indicator -->
+                <div class="recording-indicator font-orbitron" id="recording-indicator" style="display:none">
+                  <span class="rec-dot"></span> REC
+                </div>
+                <div class="cam-hud-overlay font-orbitron">
+                  <div class="hud-top-bar flex-row justify-between">
+                    <span>CAM_FEED_01 // SECURE_CON</span>
+                    <span class="text-glow-cyan" id="camera-fps">FPS: 56.4</span>
+                  </div>
+                  <div class="hud-scanner-mesh"></div>
+                  <div class="hud-static-line"></div>
+                  <div class="hud-bottom-bar flex-row justify-between">
+                    <span>RES: 1280x720</span>
+                    <span>CORE: YOLOv8s</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- YOLO Classification -->
+            <div class="card glass-card span-3 neon-purple-border" id="card-ai-objects">
+              <div class="card-header">
+                <div class="card-header-title">
+                  <span class="dot-neon purple-glow"></span>
+                  <h2 class="font-orbitron">YOLOv8 CLASS</h2>
+                </div>
+                <span class="text-glow-purple font-orbitron" id="ai-active-conf" style="font-size:0.6rem">98.2% MAX</span>
+              </div>
+              <div class="card-body flex-col">
+                <div class="ai-class-gauges">
+                  <div class="class-gauge-item">
+                    <div class="gauge-lbl font-orbitron">⚡ LIVE ELECTRICAL WIRE</div>
+                    <div class="gauge-bar-outer"><div class="gauge-bar-inner purple-gradient-bg" id="gauge-live-wire" style="width: 24.7%;"></div></div>
+                    <div class="gauge-info font-orbitron"><span>ACTIVE LOAD</span><span class="text-glow-purple">24%</span></div>
+                  </div>
+                  <div class="class-gauge-item">
+                    <div class="gauge-lbl font-orbitron">🚰 METALLIC WATER PIPE</div>
+                    <div class="gauge-bar-outer"><div class="gauge-bar-inner cyan-gradient-bg" id="gauge-water-pipe" style="width: 65.6%;"></div></div>
+                    <div class="gauge-info font-orbitron"><span>NON-DANGEROUS</span><span class="text-glow-cyan">65%</span></div>
+                  </div>
+                  <div class="class-gauge-item">
+                    <div class="gauge-lbl font-orbitron">🛑 CONCRETE OBSTACLE</div>
+                    <div class="gauge-bar-outer"><div class="gauge-bar-inner red-gradient-bg" id="gauge-obstacle" style="width: 16%;"></div></div>
+                    <div class="gauge-info font-orbitron"><span>ALL CLEAR</span><span class="text-glow-red">16%</span></div>
+                  </div>
+                </div>
+                <span class="log-label font-orbitron">AI CAPTURES HISTORY</span>
+                <div class="ai-capture-timeline scrollable-cyan" id="ai-capture-list"><div class="capture-row"><span class="cap-time">03:25</span><span class="cap-tag badge-tag-wire">LIVE_WIRE</span><span class="cap-conf">98%</span><span class="cap-loc">D-10</span></div><div class="capture-row"><span class="cap-time">03:19</span><span class="cap-tag badge-tag-wire">LIVE_WIRE</span><span class="cap-conf">87%</span><span class="cap-loc">D-10</span></div><div class="capture-row"><span class="cap-time">02:34</span><span class="cap-tag badge-tag-wire">LIVE_WIRE</span><span class="cap-conf">95%</span><span class="cap-loc">D-8</span></div><div class="capture-row"><span class="cap-time">02:28</span><span class="cap-tag badge-tag-wire">LIVE_WIRE</span><span class="cap-conf">95%</span><span class="cap-loc">D-8</span></div>
+                  <div class="capture-row"><span class="cap-time">10:35:48</span><span class="cap-tag badge-tag-wire">LIVE_WIRE</span><span class="cap-conf">98.2%</span><span class="cap-loc">D-4</span></div>
+                  <div class="capture-row"><span class="cap-time">10:34:12</span><span class="cap-tag badge-tag-pipe">WATER_PIPE</span><span class="cap-conf">88.5%</span><span class="cap-loc">D-2</span></div>
+                  <div class="capture-row"><span class="cap-time">10:32:04</span><span class="cap-tag badge-tag-wire">LIVE_WIRE</span><span class="cap-conf">94.1%</span><span class="cap-loc">C-9</span></div></div>
+              </div>
+            </div>
+
+            <!-- Alert System -->
+            <div class="card glass-card span-3 neon-red-border" id="card-alert-system">
+              <div class="card-header">
+                <div class="card-header-title">
+                  <span class="dot-neon red-glow pulsing-red"></span>
+                  <h2 class="font-orbitron">ALERTS TERMINAL</h2>
+                </div>
+                <button class="clear-alerts-btn font-orbitron" id="clear-alerts">CLEAR</button>
+              </div>
+              <div class="card-body p-0">
+                <div class="alert-terminal-feed scrollable-red" id="alert-feed-list">
+    <div class="alert-item alert-danger">
+      <div class="alert-indicator"></div>
+      <div class="alert-content">
+        <div class="alert-header-row font-orbitron"><span>⚡ HIGH EM FIELD</span><span class="alert-time">01:02:40</span></div>
+        <p>Signal intensity: 93.9%</p>
+      </div>
+    </div>
+  
+    <div class="alert-item alert-danger">
+      <div class="alert-indicator"></div>
+      <div class="alert-content">
+        <div class="alert-header-row font-orbitron"><span>📷 CAMERA SIGNAL LOST</span><span class="alert-time">01:02:00</span></div>
+        <p>Connection dropped. Auto-reconnecting...</p>
+      </div>
+    </div>
+  
+    <div class="alert-item alert-warning">
+      <div class="alert-indicator"></div>
+      <div class="alert-content">
+        <div class="alert-header-row font-orbitron"><span>⚠️ OBSTACLE AHEAD</span><span class="alert-time">01:01:39</span></div>
+        <p>Ultrasonic reports blockage at 1.48m.</p>
+      </div>
+    </div>
+  
+    <div class="alert-item alert-danger">
+      <div class="alert-indicator"></div>
+      <div class="alert-content">
+        <div class="alert-header-row font-orbitron"><span>⚡ HIGH EM FIELD</span><span class="alert-time">01:01:39</span></div>
+        <p>Active conductor detected at Segment D-4.</p>
+      </div>
+    </div>
+  
+    <div class="alert-item alert-info">
+      <div class="alert-indicator"></div>
+      <div class="alert-content">
+        <div class="alert-header-row font-orbitron"><span>🟢 MISSION ACTIVE</span><span class="alert-time">01:01:39</span></div>
+        <p>Autonomous mapping started. All sensors operational.</p>
+      </div>
+    </div>
+  </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- ROW 4: Map + Sensors -->
+          <div class="grid-row row-bottom">
+            <!-- Underground Map -->
+            <div class="card glass-card span-7 neon-blue-border" id="card-underground-map">
+              <div class="card-header">
+                <div class="card-header-title">
+                  <span class="dot-neon blue-glow"></span>
+                  <h2 class="font-orbitron">UNDERGROUND CORRIDOR MAP</h2>
+                </div>
+                <div class="map-controls glass-panel-sm font-orbitron">
+                  <button class="map-btn" id="map-zoom-in" title="Zoom In">+</button>
+                  <button class="map-btn" id="map-zoom-out" title="Zoom Out">−</button>
+                  <button class="map-btn" id="map-reset" title="Reset View">⟲</button>
+                </div>
+              </div>
+              <div class="card-body p-0 pos-relative map-body">
+                <canvas id="underground-map-canvas" width="700" height="320"></canvas>
+                <div class="map-hud-coordinates font-orbitron text-glow-cyan" id="map-coords">X: 139.9m, Y: 735.3m | 153°</div>
+                <div class="map-legend font-orbitron">
+                  <div class="legend-item"><span class="leg-color cyan-bg"></span>Robot Path</div>
+                  <div class="legend-item"><span class="leg-color purple-bg"></span>Detected Conduit</div>
+                  <div class="legend-item"><span class="leg-color red-bg"></span>Active Fault</div>
+                  <div class="legend-item"><span class="leg-color green-bg"></span>Safe Zone</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Sensor Suite -->
+            <div class="card glass-card span-5 neon-purple-border" id="card-sensor-analytics">
+              <div class="card-header">
+                <div class="card-header-title">
+                  <span class="dot-neon purple-glow"></span>
+                  <h2 class="font-orbitron">INTEGRATED SENSORS</h2>
+                </div>
+              </div>
+              <div class="card-body flex-col justify-between">
+                <div class="radial-gauges-container">
+                  <div class="radial-gauge-box">
+                    <div class="radial-svg-wrap">
+                      <svg viewBox="0 0 100 100" class="radial-svg">
+                        <circle cx="50" cy="50" r="40" class="gauge-back"></circle>
+                        <circle cx="50" cy="50" r="40" class="gauge-front gauge-green" id="gauge-circle-battery" stroke-dasharray="251.2" stroke-dashoffset="30" style="stroke-dashoffset: 37.68;"></circle>
+                      </svg>
+                      <span class="radial-value font-orbitron text-glow-green" id="analytics-battery-val">85%</span>
+                    </div>
+                    <span class="gauge-name font-orbitron">BATTERY</span>
+                  </div>
+                  <div class="radial-gauge-box">
+                    <div class="radial-svg-wrap">
+                      <svg viewBox="0 0 100 100" class="radial-svg">
+                        <circle cx="50" cy="50" r="40" class="gauge-back"></circle>
+                        <circle cx="50" cy="50" r="40" class="gauge-front gauge-cyan" id="gauge-circle-gas" stroke-dasharray="251.2" stroke-dashoffset="210" style="stroke-dashoffset: 211.008;"></circle>
+                      </svg>
+                      <span class="radial-value font-orbitron text-glow-cyan" id="analytics-gas-val">8 ppm</span>
+                    </div>
+                    <span class="gauge-name font-orbitron">CH₄ GAS</span>
+                  </div>
+                  <div class="radial-gauge-box">
+                    <div class="radial-svg-wrap">
+                      <svg viewBox="0 0 100 100" class="radial-svg">
+                        <circle cx="50" cy="50" r="40" class="gauge-back"></circle>
+                        <circle cx="50" cy="50" r="40" class="gauge-front gauge-purple" id="gauge-circle-temp" stroke-dasharray="251.2" stroke-dashoffset="140" style="stroke-dashoffset: 95.456;"></circle>
+                      </svg>
+                      <span class="radial-value font-orbitron text-glow-purple" id="analytics-temp-val">27.9°C</span>
+                    </div>
+                    <span class="gauge-name font-orbitron">TEMP</span>
+                  </div>
+                  <div class="radial-gauge-box">
+                    <div class="radial-svg-wrap">
+                      <svg viewBox="0 0 100 100" class="radial-svg">
+                        <circle cx="50" cy="50" r="40" class="gauge-back"></circle>
+                        <circle cx="50" cy="50" r="40" class="gauge-front gauge-magenta" id="gauge-circle-metal" stroke-dasharray="251.2" stroke-dashoffset="100" style="stroke-dashoffset: 45.216;"></circle>
+                      </svg>
+                      <span class="radial-value font-orbitron text-glow-magenta" id="analytics-metal-val">82%</span>
+                    </div>
+                    <span class="gauge-name font-orbitron">METAL</span>
+                  </div>
+                </div>
+                <div class="analytics-line-chart-container">
+                  <canvas id="analyticsLineChart" height="100" style="display: block; box-sizing: border-box; height: 100px; width: 1019px;" width="1019"></canvas>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- ROW 5: AI Insights + Timeline -->
+          <div class="grid-row row-insights">
+            <!-- AI Insights Panel -->
+            <div class="card glass-card span-4 neon-purple-border" id="card-ai-insights">
+              <div class="card-header">
+                <div class="card-header-title">
+                  <span class="dot-neon purple-glow"></span>
+                  <h2 class="font-orbitron">AI INSIGHTS ENGINE</h2>
+                </div>
+                <span class="text-glow-purple font-orbitron" style="font-size:0.6rem">NEURAL NET v3</span>
+              </div>
+              <div class="card-body flex-col gap-08">
+                <div class="insight-card">
+                  <div class="insight-icon">🧠</div>
+                  <div class="insight-content">
+                    <span class="insight-title font-orbitron">RISK ASSESSMENT</span>
+                    <p class="insight-text" id="insight-risk">All sectors reporting nominal EM levels. Continue current trajectory.</p>
+                    <div class="insight-severity">
+                      <span class="severity-dot low"></span>
+                      <span class="severity-label font-orbitron" id="insight-risk-level">LOW RISK</span>
+                    </div>
+                  </div>
+                </div>
+                <div class="insight-card">
+                  <div class="insight-icon">🗺️</div>
+                  <div class="insight-content">
+                    <span class="insight-title font-orbitron">NAVIGATION SUGGESTION</span>
+                    <p class="insight-text" id="insight-nav">Proceed 24m forward, heading 154°. Wire-free path confidence: 87%.</p>
+                  </div>
+                </div>
+                <div class="insight-card">
+                  <div class="insight-icon">⚙️</div>
+                  <div class="insight-content">
+                    <span class="insight-title font-orbitron">FAULT PREDICTION</span>
+                    <p class="insight-text" id="insight-fault">Insulation degradation predicted in 4.0m. Confidence: 83%.</p>
+                    <div class="insight-severity">
+                      <span class="severity-dot medium"></span>
+                      <span class="severity-label font-orbitron">MEDIUM SEVERITY</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Historical Timeline -->
+            <div class="card glass-card span-8 neon-blue-border" id="card-timeline">
+              <div class="card-header">
+                <div class="card-header-title">
+                  <span class="dot-neon blue-glow"></span>
+                  <h2 class="font-orbitron">MISSION TIMELINE</h2>
+                </div>
+                <div class="timeline-filters glass-panel-sm font-orbitron">
+                  <button class="tl-filter active" data-tl-filter="all">ALL</button>
+                  <button class="tl-filter" data-tl-filter="detection">DETECT</button>
+                  <button class="tl-filter" data-tl-filter="alert">ALERT</button>
+                  <button class="tl-filter" data-tl-filter="system">SYSTEM</button>
+                </div>
+              </div>
+              <div class="card-body p-0">
+                <div class="timeline-feed scrollable-cyan" id="timeline-feed">
+    <div class="tl-item tl-detection">
+      <span class="tl-time">01:03:25</span>
+      <div class="tl-body">
+        <div class="tl-title">WIRE DETECTED</div>
+        <div class="tl-desc">Live wire at D-10. Confidence: 98%</div>
+      </div>
+    </div>
+  
+    <div class="tl-item tl-detection">
+      <span class="tl-time">01:03:19</span>
+      <div class="tl-body">
+        <div class="tl-title">WIRE DETECTED</div>
+        <div class="tl-desc">Live wire at D-10. Confidence: 87%</div>
+      </div>
+    </div>
+  
+    <div class="tl-item tl-alert">
+      <span class="tl-time">01:02:40</span>
+      <div class="tl-body">
+        <div class="tl-title">⚡ HIGH EM FIELD</div>
+        <div class="tl-desc">Signal intensity: 93.9%</div>
+      </div>
+    </div>
+  
+    <div class="tl-item tl-detection">
+      <span class="tl-time">01:02:34</span>
+      <div class="tl-body">
+        <div class="tl-title">WIRE DETECTED</div>
+        <div class="tl-desc">Live wire at D-8. Confidence: 95%</div>
+      </div>
+    </div>
+  
+    <div class="tl-item tl-detection">
+      <span class="tl-time">01:02:28</span>
+      <div class="tl-body">
+        <div class="tl-title">WIRE DETECTED</div>
+        <div class="tl-desc">Live wire at D-8. Confidence: 95%</div>
+      </div>
+    </div>
+  
+    <div class="tl-item tl-alert">
+      <span class="tl-time">01:02:00</span>
+      <div class="tl-body">
+        <div class="tl-title">📷 CAMERA SIGNAL LOST</div>
+        <div class="tl-desc">Connection dropped. Auto-reconnecting...</div>
+      </div>
+    </div>
+  
+    <div class="tl-item tl-alert">
+      <span class="tl-time">01:01:39</span>
+      <div class="tl-body">
+        <div class="tl-title">⚠️ OBSTACLE AHEAD</div>
+        <div class="tl-desc">Ultrasonic reports blockage at 1.48m.</div>
+      </div>
+    </div>
+  
+    <div class="tl-item tl-alert">
+      <span class="tl-time">01:01:39</span>
+      <div class="tl-body">
+        <div class="tl-title">⚡ HIGH EM FIELD</div>
+        <div class="tl-desc">Active conductor detected at Segment D-4.</div>
+      </div>
+    </div>
+  
+    <div class="tl-item tl-system">
+      <span class="tl-time">01:01:39</span>
+      <div class="tl-body">
+        <div class="tl-title">🟢 MISSION ACTIVE</div>
+        <div class="tl-desc">Autonomous mapping started. All sensors operational.</div>
+      </div>
+    </div>
+  
+    <div class="tl-item tl-success">
+      <span class="tl-time">10:38:45</span>
+      <div class="tl-body">
+        <div class="tl-title">SECTOR C CLEARED</div>
+        <div class="tl-desc">Sector C mapping complete. 100% coverage. No active faults.</div>
+      </div>
+    </div>
+  
+    <div class="tl-item tl-alert">
+      <span class="tl-time">10:36:12</span>
+      <div class="tl-body">
+        <div class="tl-title">HIGH EM FIELD</div>
+        <div class="tl-desc">Active conductor at D-4. Voltage: 228V. Route hazard flagged.</div>
+      </div>
+    </div>
+  
+    <div class="tl-item tl-detection">
+      <span class="tl-time">10:34:12</span>
+      <div class="tl-body">
+        <div class="tl-title">PIPE DETECTED</div>
+        <div class="tl-desc">Metallic water pipe identified in corridor D-2. Non-hazardous.</div>
+      </div>
+    </div>
+  
+    <div class="tl-item tl-detection">
+      <span class="tl-time">10:32:04</span>
+      <div class="tl-body">
+        <div class="tl-title">WIRE DETECTED</div>
+        <div class="tl-desc">Live electrical wire detected at segment C-9. Confidence: 94.1%</div>
+      </div>
+    </div>
+  
+    <div class="tl-item tl-system">
+      <span class="tl-time">10:30:00</span>
+      <div class="tl-body">
+        <div class="tl-title">MISSION STARTED</div>
+        <div class="tl-desc">Autonomous mapping mission initialized. All sensor suites active.</div>
+      </div>
+    </div>
+  </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- ======================================== -->
+      <!-- SECTION: ROBOT CONTROL (Full Page)       -->
+      <!-- ======================================== -->
+      <section class="page-section" id="control-section">
+        <div class="control-page-grid">
+          <div class="card glass-card neon-purple-border control-main-card">
+            <div class="card-header">
+              <div class="card-header-title">
+                <span class="dot-neon purple-glow"></span>
+                <h2 class="font-orbitron">ROBOT TELE-OPERATION TERMINAL</h2>
+              </div>
+              <span class="status-badge active-badge font-orbitron" id="control-page-state">CONNECTED</span>
+            </div>
+            <div class="card-body">
+              <div class="control-layout">
+                <!-- Large D-pad -->
+                <div class="control-dpad-area">
+                  <h3 class="font-orbitron control-section-title">NAVIGATION CONTROLS</h3>
+                  <div class="large-dpad font-orbitron" id="large-steering-controls">
+                    <button class="lg-dpad-btn up" id="lg-dpad-up"><svg viewBox="0 0 24 24" width="28" height="28"><path d="M12 19V5M5 12l7-7 7 7" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"></path></svg><span>FWD</span></button>
+                    <div class="lg-dpad-middle">
+                      <button class="lg-dpad-btn left" id="lg-dpad-left"><svg viewBox="0 0 24 24" width="28" height="28"><path d="M19 12H5M12 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"></path></svg><span>LEFT</span></button>
+                      <button class="lg-dpad-btn emergency-stop" id="lg-emergency-stop" title="EMERGENCY STOP">
+                        <svg viewBox="0 0 24 24" width="32" height="32"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2"></circle><rect x="8" y="8" width="8" height="8" rx="1" fill="currentColor"></rect></svg>
+                        <span>STOP</span>
+                      </button>
+                      <button class="lg-dpad-btn right" id="lg-dpad-right"><svg viewBox="0 0 24 24" width="28" height="28"><path d="M5 12h14M12 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"></path></svg><span>RIGHT</span></button>
+                    </div>
+                    <button class="lg-dpad-btn down" id="lg-dpad-down"><svg viewBox="0 0 24 24" width="28" height="28"><path d="M12 5v14M5 12l7 7 7-7" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"></path></svg><span>REV</span></button>
+                  </div>
+                </div>
+                <!-- Speed & Telemetry -->
+                <div class="control-telemetry-area">
+                  <h3 class="font-orbitron control-section-title">LIVE TELEMETRY</h3>
+                  <div class="control-metrics-grid">
+                    <div class="ctrl-metric glass-card-mini neon-blue-border">
+                      <span class="ctrl-metric-label">SPEED</span>
+                      <span class="ctrl-metric-value font-orbitron text-glow-cyan" id="ctrl-speed">0.85 m/s</span>
+                    </div>
+                    <div class="ctrl-metric glass-card-mini neon-purple-border">
+                      <span class="ctrl-metric-label">HEADING</span>
+                      <span class="ctrl-metric-value font-orbitron text-glow-purple" id="ctrl-heading">153° SE</span>
+                    </div>
+                    <div class="ctrl-metric glass-card-mini neon-green-border">
+                      <span class="ctrl-metric-label">BATTERY</span>
+                      <span class="ctrl-metric-value font-orbitron text-glow-green" id="ctrl-battery">85%</span>
+                    </div>
+                    <div class="ctrl-metric glass-card-mini neon-red-border">
+                      <span class="ctrl-metric-label">OBSTACLE</span>
+                      <span class="ctrl-metric-value font-orbitron text-glow-red" id="ctrl-obstacle">1.02m</span>
+                    </div>
+                    <div class="ctrl-metric glass-card-mini neon-blue-border">
+                      <span class="ctrl-metric-label">DISTANCE</span>
+                      <span class="ctrl-metric-value font-orbitron text-glow-cyan" id="ctrl-distance">219.7m</span>
+                    </div>
+                    <div class="ctrl-metric glass-card-mini neon-purple-border">
+                      <span class="ctrl-metric-label">EM SIGNAL</span>
+                      <span class="ctrl-metric-value font-orbitron text-glow-purple" id="ctrl-signal">24.7%</span>
+                    </div>
+                  </div>
+                  <!-- Speed Slider -->
+                  <div class="speed-control">
+                    <span class="ctrl-metric-label font-orbitron">MAX SPEED LIMIT</span>
+                    <input type="range" id="speed-limiter" min="0" max="100" value="85" class="cyber-slider">
+                    <div class="speed-labels font-orbitron">
+                      <span>0.0</span>
+                      <span id="speed-limit-val">0.85 m/s</span>
+                      <span>2.0</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ======================================== -->
+      <!-- SECTION: LIVE CAMERA (Full Page)         -->
+      <!-- ======================================== -->
+      <section class="page-section" id="camera-section">
+        <div class="card glass-card neon-blue-border full-height-card">
+          <div class="card-header">
+            <div class="card-header-title">
+              <span class="dot-neon blue-glow"></span>
+              <h2 class="font-orbitron">LIVE CAMERA FEED — FULLSCREEN</h2>
+            </div>
+            <div class="camera-controls-bar">
+              <div class="camera-filters-bar glass-panel-sm font-orbitron">
+                <button class="cam-btn-filter-page active" data-filter="normal">VISUAL</button>
+                <button class="cam-btn-filter-page" data-filter="thermal">THERMAL</button>
+                <button class="cam-btn-filter-page" data-filter="scanner">CYBER SCAN</button>
+              </div>
+              <div class="cam-url-input glass-panel-sm">
+                <input type="text" id="camera-url-input" class="font-orbitron" placeholder="ESP32-CAM / IP URL" value="http://10.10.162.217:4747/video">
+                <button class="cam-connect-btn font-orbitron" id="cam-connect-btn">CONNECT</button>
+              </div>
+            </div>
+          </div>
+          <div class="card-body p-0 pos-relative full-cam-view" id="full-cam-container">
+            <img id="camera-stream-full" src="http://10.10.162.217:4747/video" alt="Full Camera Stream">
+            <canvas id="camera-canvas-full" width="1280" height="720"></canvas>
+            <div class="cam-hud-overlay font-orbitron">
+              <div class="hud-top-bar flex-row justify-between">
+                <span>FULLSCREEN_CAM // ENCRYPTED</span>
+                <span class="text-glow-cyan" id="camera-fps-full">FPS: 56.4</span>
+              </div>
+              <div class="hud-bottom-bar flex-row justify-between">
+                <span>RES: 1280x720 | BITRATE: 4.2 Mbps</span>
+                <span>YOLOv8s — REAL-TIME INFERENCE</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ======================================== -->
+      <!-- SECTION: UNDERGROUND MAP (Full Page)     -->
+      <!-- ======================================== -->
+      <section class="page-section" id="mapping-section">
+        <div class="card glass-card neon-blue-border full-height-card">
+          <div class="card-header">
+            <div class="card-header-title">
+              <span class="dot-neon blue-glow"></span>
+              <h2 class="font-orbitron">UNDERGROUND UTILITY CORRIDOR — FULL MAP</h2>
+            </div>
+            <div class="map-controls glass-panel-sm font-orbitron">
+              <button class="map-btn" id="fmap-zoom-in">+</button>
+              <button class="map-btn" id="fmap-zoom-out">−</button>
+              <button class="map-btn" id="fmap-reset">⟲</button>
+            </div>
+          </div>
+          <div class="card-body p-0 pos-relative map-body">
+            <canvas id="full-map-canvas" width="1200" height="600"></canvas>
+            <div class="map-hud-coordinates font-orbitron text-glow-cyan" id="fmap-coords">ROBOT: X: 139.9m, Y: 735.3m</div>
+            <div class="map-legend font-orbitron">
+              <div class="legend-item"><span class="leg-color cyan-bg"></span>Robot Path</div>
+              <div class="legend-item"><span class="leg-color purple-bg"></span>Conduit</div>
+              <div class="legend-item"><span class="leg-color red-bg"></span>Active Fault</div>
+              <div class="legend-item"><span class="leg-color green-bg"></span>Safe Zone</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ======================================== -->
+      <!-- SECTION: ALERT CENTER (Full Page)        -->
+      <!-- ======================================== -->
+      <section class="page-section" id="alerts-section">
+        <div class="card glass-card neon-red-border full-height-card">
+          <div class="card-header">
+            <div class="card-header-title">
+              <span class="dot-neon red-glow pulsing-red"></span>
+              <h2 class="font-orbitron">ALERT COMMAND CENTER</h2>
+            </div>
+            <div class="alert-controls glass-panel-sm font-orbitron">
+              <button class="alert-filter-btn active" data-alert-filter="all">ALL</button>
+              <button class="alert-filter-btn" data-alert-filter="critical">CRITICAL</button>
+              <button class="alert-filter-btn" data-alert-filter="warning">WARNING</button>
+              <button class="alert-filter-btn" data-alert-filter="info">INFO</button>
+              <div class="alert-search-box">
+                <input type="text" id="alert-search" class="font-orbitron" placeholder="SEARCH LOGS...">
+              </div>
+              <button class="clear-alerts-btn font-orbitron" id="clear-all-alerts">CLEAR ALL</button>
+              <button class="download-logs-btn font-orbitron" id="download-logs">↓ EXPORT</button>
+            </div>
+          </div>
+          <div class="card-body p-0">
+            <div class="full-alert-feed scrollable-red" id="full-alert-feed">
+    <div class="alert-item alert-danger">
+      <div class="alert-indicator"></div>
+      <div class="alert-content">
+        <div class="alert-header-row font-orbitron"><span>⚡ HIGH EM FIELD</span><span class="alert-time">01:02:40</span></div>
+        <p>Signal intensity: 93.9%</p>
+      </div>
+    </div>
+  
+    <div class="alert-item alert-danger">
+      <div class="alert-indicator"></div>
+      <div class="alert-content">
+        <div class="alert-header-row font-orbitron"><span>📷 CAMERA SIGNAL LOST</span><span class="alert-time">01:02:00</span></div>
+        <p>Connection dropped. Auto-reconnecting...</p>
+      </div>
+    </div>
+  
+    <div class="alert-item alert-warning">
+      <div class="alert-indicator"></div>
+      <div class="alert-content">
+        <div class="alert-header-row font-orbitron"><span>⚠️ OBSTACLE AHEAD</span><span class="alert-time">01:01:39</span></div>
+        <p>Ultrasonic reports blockage at 1.48m.</p>
+      </div>
+    </div>
+  
+    <div class="alert-item alert-danger">
+      <div class="alert-indicator"></div>
+      <div class="alert-content">
+        <div class="alert-header-row font-orbitron"><span>⚡ HIGH EM FIELD</span><span class="alert-time">01:01:39</span></div>
+        <p>Active conductor detected at Segment D-4.</p>
+      </div>
+    </div>
+  
+    <div class="alert-item alert-info">
+      <div class="alert-indicator"></div>
+      <div class="alert-content">
+        <div class="alert-header-row font-orbitron"><span>🟢 MISSION ACTIVE</span><span class="alert-time">01:01:39</span></div>
+        <p>Autonomous mapping started. All sensors operational.</p>
+      </div>
+    </div>
+  </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ======================================== -->
+      <!-- SECTION: AI ANALYTICS (Full Page)        -->
+      <!-- ======================================== -->
+      <section class="page-section" id="analytics-section">
+        <div class="analytics-grid">
+          <div class="card glass-card span-6 neon-purple-border">
+            <div class="card-header">
+              <div class="card-header-title">
+                <span class="dot-neon purple-glow"></span>
+                <h2 class="font-orbitron">EMF WAVEFORM ANALYSIS</h2>
+              </div>
+            </div>
+            <div class="card-body chart-body"><canvas id="emfChart" height="226" style="display: block; box-sizing: border-box; height: 226px; width: 1037px;" width="1037"></canvas></div>
+          </div>
+          <div class="card glass-card span-6 neon-blue-border">
+            <div class="card-header">
+              <div class="card-header-title">
+                <span class="dot-neon blue-glow"></span>
+                <h2 class="font-orbitron">SENSOR HISTORY</h2>
+              </div>
+            </div>
+            <div class="card-body chart-body"><canvas id="sensorHistoryChart" height="226" style="display: block; box-sizing: border-box; height: 226px; width: 1037px;" width="1037"></canvas></div>
+          </div>
+          <div class="card glass-card span-6 neon-purple-border">
+            <div class="card-header">
+              <div class="card-header-title">
+                <span class="dot-neon purple-glow"></span>
+                <h2 class="font-orbitron">DETECTION TREND</h2>
+              </div>
+            </div>
+            <div class="card-body chart-body"><canvas id="detectionTrendChart" height="226" style="display: block; box-sizing: border-box; height: 226px; width: 1037px;" width="1037"></canvas></div>
+          </div>
+          <div class="card glass-card span-6 neon-blue-border">
+            <div class="card-header">
+              <div class="card-header-title">
+                <span class="dot-neon blue-glow"></span>
+                <h2 class="font-orbitron">BATTERY &amp; SIGNAL ANALYTICS</h2>
+              </div>
+            </div>
+            <div class="card-body chart-body"><canvas id="batterySignalChart" height="226" style="display: block; box-sizing: border-box; height: 226px; width: 1037px;" width="1037"></canvas></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ======================================== -->
+      <!-- SECTION: SYSTEM HEALTH (Full Page)       -->
+      <!-- ======================================== -->
+      <section class="page-section" id="health-section">
+        <div class="health-grid">
+          <div class="card glass-card span-12 neon-purple-border">
+            <div class="card-header">
+              <div class="card-header-title">
+                <span class="dot-neon purple-glow"></span>
+                <h2 class="font-orbitron">SYSTEM PERFORMANCE MONITOR</h2>
+              </div>
+              <span class="text-glow-green font-orbitron" style="font-size:0.65rem" id="sys-uptime">UPTIME: 00:01:47</span>
+            </div>
+            <div class="card-body">
+              <div class="health-meters">
+                <div class="health-meter-item">
+                  <div class="health-meter-header">
+                    <span class="font-orbitron">CPU USAGE</span>
+                    <span class="font-orbitron text-glow-cyan" id="cpu-val">56%</span>
+                  </div>
+                  <div class="health-bar-outer"><div class="health-bar-inner cyan-gradient-bg" id="cpu-bar" style="width: 56.4269%;"></div></div>
+                </div>
+                <div class="health-meter-item">
+                  <div class="health-meter-header">
+                    <span class="font-orbitron">GPU USAGE</span>
+                    <span class="font-orbitron text-glow-purple" id="gpu-val">52%</span>
+                  </div>
+                  <div class="health-bar-outer"><div class="health-bar-inner purple-gradient-bg" id="gpu-bar" style="width: 52.3954%;"></div></div>
+                </div>
+                <div class="health-meter-item">
+                  <div class="health-meter-header">
+                    <span class="font-orbitron">RAM USAGE</span>
+                    <span class="font-orbitron text-glow-green" id="ram-val">6.8 / 8 GB</span>
+                  </div>
+                  <div class="health-bar-outer"><div class="health-bar-inner green-gradient-bg" id="ram-bar" style="width: 85.0202%;"></div></div>
+                </div>
+                <div class="health-meter-item">
+                  <div class="health-meter-header">
+                    <span class="font-orbitron">NETWORK LATENCY</span>
+                    <span class="font-orbitron text-glow-cyan" id="latency-val">9ms</span>
+                  </div>
+                  <div class="health-bar-outer"><div class="health-bar-inner cyan-gradient-bg" id="latency-bar" style="width: 9.57535%;"></div></div>
+                </div>
+                <div class="health-meter-item">
+                  <div class="health-meter-header">
+                    <span class="font-orbitron">ESP32 TEMPERATURE</span>
+                    <span class="font-orbitron text-glow-purple" id="sys-temp-val">28°C</span>
+                  </div>
+                  <div class="health-bar-outer"><div class="health-bar-inner purple-gradient-bg" id="sys-temp-bar" style="width: 56%;"></div></div>
+                </div>
+              </div>
+              <div class="health-chart-container">
+                <canvas id="healthChart" height="182" style="display: block; box-sizing: border-box; height: 182px; width: 1016px;" width="1016"></canvas>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ======================================== -->
+      <!-- SECTION: SETTINGS                        -->
+      <!-- ======================================== -->
+      <section class="page-section" id="settings-section">
+        <div class="settings-grid">
+          <div class="card glass-card span-6 neon-purple-border">
+            <div class="card-header">
+              <div class="card-header-title">
+                <span class="dot-neon purple-glow"></span>
+                <h2 class="font-orbitron">CONNECTION SETTINGS</h2>
+              </div>
+            </div>
+            <div class="card-body">
+              <div class="settings-group">
+                <label class="setting-label font-orbitron">CAMERA STREAM URL</label>
+                <input type="text" class="setting-input font-orbitron" id="setting-cam-url" value="http://10.10.162.217:4747/video">
+              </div>
+              <div class="settings-group">
+                <label class="setting-label font-orbitron">MQTT BROKER</label>
+                <input type="text" class="setting-input font-orbitron" id="setting-mqtt" value="ws://10.10.162.217:9001">
+              </div>
+              <div class="settings-group">
+                <label class="setting-label font-orbitron">SERIAL BAUD RATE</label>
+                <select class="setting-input font-orbitron" id="setting-baud">
+                  <option value="9600">9600</option>
+                  <option value="115200" selected="">115200</option>
+                  <option value="256000">256000</option>
+                </select>
+              </div>
+              <button class="setting-save-btn font-orbitron" id="save-settings">SAVE CONFIGURATION</button>
+            </div>
+          </div>
+          <div class="card glass-card span-6 neon-blue-border">
+            <div class="card-header">
+              <div class="card-header-title">
+                <span class="dot-neon blue-glow"></span>
+                <h2 class="font-orbitron">DISPLAY SETTINGS</h2>
+              </div>
+            </div>
+            <div class="card-body">
+              <div class="settings-group">
+                <label class="setting-label font-orbitron">CRT SCANLINE EFFECT</label>
+                <label class="switch"><input type="checkbox" id="setting-scanlines" checked=""><span class="slider"></span></label>
+              </div>
+              <div class="settings-group">
+                <label class="setting-label font-orbitron">AMBIENT SOUND</label>
+                <label class="switch"><input type="checkbox" id="setting-sound"><span class="slider"></span></label>
+              </div>
+              <div class="settings-group">
+                <label class="setting-label font-orbitron">NOTIFICATION SOUNDS</label>
+                <label class="switch"><input type="checkbox" id="setting-notif-sound" checked=""><span class="slider"></span></label>
+              </div>
+              <div class="settings-group">
+                <label class="setting-label font-orbitron">ANIMATION QUALITY</label>
+                <select class="setting-input font-orbitron" id="setting-anim-quality">
+                  <option value="high" selected="">HIGH (60fps)</option>
+                  <option value="medium">MEDIUM (30fps)</option>
+                  <option value="low">LOW (15fps)</option>
+                </select>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- FOOTER -->
+      <footer class="footer-info font-orbitron">
+        <span>© 2026 ANUBIS ROBOTICS LTD. SMART CITIES SECTOR.</span>
+        <span>SECURITY PROTOCOL ALPHA-09 // ENCRYPTED</span>
+      </footer>
+
+    </main>
+  </div>
+
+  <script src="app.js"></script>
+
+
+</body></html>
